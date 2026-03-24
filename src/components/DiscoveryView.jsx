@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Compass, UsersRound, MessageCircle, Send, CheckCircle2, Loader2, Sparkles, MapPin } from 'lucide-react';
+import { usePerformance } from '../hooks/usePerformance';
 
 export default function DiscoveryView({ onNavigate }) {
+  const { isLowPower } = usePerformance();
   const [searchRole, setSearchRole] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -53,7 +55,7 @@ export default function DiscoveryView({ onNavigate }) {
     show: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.15
+        staggerChildren: isLowPower ? 0.05 : 0.15
       }
     }
   };
@@ -81,12 +83,12 @@ export default function DiscoveryView({ onNavigate }) {
         
         {/* Search Input Area */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={isLowPower ? { opacity: 0 } : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-[#111b21]/90 backdrop-blur-3xl rounded-[2.5rem] border-[1.5px] border-[#202c33] shadow-[0_30px_80px_rgba(0,0,0,0.5)] p-8 md:p-12 w-full relative overflow-hidden"
+          className={`bg-[#111b21]/90 ${isLowPower ? '' : 'backdrop-blur-3xl'} rounded-[2.5rem] border-[1.5px] border-[#202c33] shadow-[0_30px_80px_rgba(0,0,0,0.5)] p-8 md:p-12 w-full relative overflow-hidden`}
         >
           {/* Subtle glow */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#00a884]/5 rounded-full blur-[100px] pointer-events-none"></div>
+          {!isLowPower && <div className="absolute top-0 right-0 w-80 h-80 bg-[#00a884]/5 rounded-full blur-[100px] pointer-events-none"></div>}
 
           <form onSubmit={handleSearch} className="flex flex-col gap-6 relative z-10">
             <h3 className="text-sm font-black text-[#00a884] uppercase tracking-[0.25em] flex items-center gap-3">
@@ -128,18 +130,22 @@ export default function DiscoveryView({ onNavigate }) {
             >
               <div className="relative w-24 h-24 flex items-center justify-center mb-6">
                  {/* Outer ripple bounds */}
-                 <motion.div 
-                    animate={{ scale: [1, 2], opacity: [0.8, 0] }} 
-                    transition={{ repeat: Infinity, duration: 2, ease: "easeOut" }}
-                    className="absolute inset-0 rounded-full border border-[#00a884]/40" 
-                 />
-                 <motion.div 
-                    animate={{ scale: [1, 1.5], opacity: [1, 0] }} 
-                    transition={{ repeat: Infinity, duration: 2, ease: "easeOut", delay: 0.5 }}
-                    className="absolute inset-2 rounded-full border border-[#00a884]/60" 
-                 />
-                 <div className="w-12 h-12 bg-[#00a884] rounded-full flex items-center justify-center shadow-[0_0_30px_#00a884]">
-                   <Compass size={24} className="text-white animate-spin-slow" />
+                 {!isLowPower && (
+                   <React.Fragment>
+                     <motion.div 
+                        animate={{ scale: [1, 2], opacity: [0.8, 0] }} 
+                        transition={{ repeat: Infinity, duration: 2, ease: "easeOut" }}
+                        className="absolute inset-0 rounded-full border border-[#00a884]/40" 
+                     />
+                     <motion.div 
+                        animate={{ scale: [1, 1.5], opacity: [1, 0] }} 
+                        transition={{ repeat: Infinity, duration: 2, ease: "easeOut", delay: 0.5 }}
+                        className="absolute inset-2 rounded-full border border-[#00a884]/60" 
+                     />
+                   </React.Fragment>
+                 )}
+                 <div className={`w-12 h-12 bg-[#00a884] rounded-full flex items-center justify-center shadow-[0_0_30px_#00a884]`}>
+                   <Compass size={24} className={`text-white ${isLowPower ? 'animate-pulse' : 'animate-spin-slow'}`} />
                  </div>
               </div>
               <h3 className="text-2xl font-black text-[#e9edef] tracking-tight mb-2">Analyzing Ecosystem Vectors</h3>
@@ -164,7 +170,7 @@ export default function DiscoveryView({ onNavigate }) {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {recommendedTeams.map((team) => (
-                  <motion.div key={team.id} variants={itemVariants} className="bg-[#111b21]/90 backdrop-blur-md rounded-3xl border-[1.5px] border-[#202c33] shadow-lg p-6 relative overflow-hidden group hover:border-[#00a884]/40 transition-colors flex flex-col h-full">
+                  <motion.div key={team.id} variants={itemVariants} className={`bg-[#111b21]/90 ${isLowPower ? '' : 'backdrop-blur-md'} rounded-3xl border-[1.5px] border-[#202c33] shadow-lg p-6 relative overflow-hidden group hover:border-[#00a884]/40 transition-colors flex flex-col h-full`}>
                     
                     <div className="flex justify-between items-start mb-4">
                       <div className="flex-1">

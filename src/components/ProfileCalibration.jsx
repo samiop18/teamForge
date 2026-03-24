@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, CheckCircle, Github, Code, Save, Eye, Loader2, X } from 'lucide-react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
+import { usePerformance } from '../hooks/usePerformance';
 
 export default function ProfileCalibration() {
+  const { isLowPower } = usePerformance();
   const [profile, setProfile] = useState({
     fullName: "Samitesh Panda",
     college: "VSSUT Burla",
@@ -60,10 +62,10 @@ export default function ProfileCalibration() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 80 }}
+      initial={isLowPower ? { opacity: 0 } : { opacity: 0, y: 80 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 80 }}
-      transition={{ type: "spring", stiffness: 220, damping: 25, mass: 1.5 }}
+      exit={isLowPower ? { opacity: 0 } : { opacity: 0, y: 80 }}
+      transition={isLowPower ? { duration: 0.3 } : { type: "spring", stiffness: 220, damping: 25, mass: 1.5 }}
       className="p-6 md:p-8 lg:p-10 w-full max-w-7xl mx-auto min-h-full flex flex-col relative z-10 pb-20"
     >
       <div className="mb-8 flex flex-col md:flex-row justify-between w-full items-start md:items-center gap-4">
@@ -73,7 +75,7 @@ export default function ProfileCalibration() {
         </div>
       </div>
 
-      <div className="bg-[#111b21]/90 backdrop-blur-3xl rounded-[2.5rem] border-[1.5px] border-[#202c33] shadow-[0_30px_60px_rgba(0,0,0,0.6)] p-8 md:p-12 w-full relative z-10 overflow-hidden">
+      <div className={`bg-[#111b21]/90 ${isLowPower ? '' : 'backdrop-blur-3xl'} rounded-[2.5rem] border-[1.5px] border-[#202c33] shadow-[0_30px_60px_rgba(0,0,0,0.6)] p-8 md:p-12 w-full relative z-10 overflow-hidden`}>
         
         {/* Profile Header & Avatar */}
         <div className="flex flex-col md:flex-row items-center md:items-start gap-8 mb-12 relative z-10">
@@ -83,7 +85,7 @@ export default function ProfileCalibration() {
             className="relative group cursor-pointer w-36 h-36 rounded-full border-[3px] border-[#202c33] bg-[#2a3942] flex items-center justify-center overflow-hidden flex-shrink-0 transition-colors hover:border-[#00a884] shadow-xl"
           >
             <img src={avatar} alt="Profile Avatar" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-[#00a884]/90 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all duration-300 backdrop-blur-sm z-10">
+            <div className={`absolute inset-0 bg-[#00a884]/90 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all duration-300 ${isLowPower ? '' : 'backdrop-blur-sm'} z-10`}>
               <Camera size={40} className="text-white drop-shadow-lg" />
             </div>
           </div>
@@ -168,7 +170,7 @@ export default function ProfileCalibration() {
           {/* Right Column: Neural Skill Matrix */}
           <div className="flex-1 flex flex-col md:flex-row xl:flex-col items-center gap-12 bg-[#0b141a]/40 p-8 md:p-10 rounded-[2rem] border-[1.5px] border-[#202c33] shadow-inner relative overflow-hidden group">
             {/* Background Glow internally for aesthetics */}
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[#00a884]/5 rounded-full blur-[100px] pointer-events-none group-hover:bg-[#00a884]/10 transition-colors duration-1000"></div>
+            {!isLowPower && <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[#00a884]/5 rounded-full blur-[100px] pointer-events-none group-hover:bg-[#00a884]/10 transition-colors duration-1000"></div>}
 
             {/* Recharts Radar Visualization */}
             <div className="w-full h-64 md:w-80 md:h-80 flex-shrink-0 relative flex items-center justify-center drop-shadow-[0_0_20px_rgba(0,168,132,0.15)] z-10 -mt-2">
@@ -180,14 +182,14 @@ export default function ProfileCalibration() {
                     <PolarGrid stroke="#202c33" strokeDasharray="3 3"/>
                     <PolarAngleAxis dataKey="subject" tick={{ fill: '#8696a0', fontSize: 11, fontWeight: '900', textTransform: 'uppercase' }} />
                     <PolarRadiusAxis angle={30} domain={[0, 10]} tick={false} axisLine={false} />
-                    <Radar
+                     <Radar
                       name="User"
                       dataKey="A"
                       stroke="#00a884"
                       strokeWidth={3}
                       fill="#00a884"
                       fillOpacity={0.25}
-                      isAnimationActive={true}
+                      isAnimationActive={!isLowPower}
                       animationDuration={300}
                     />
                   </RadarChart>
@@ -196,7 +198,7 @@ export default function ProfileCalibration() {
             </div>
 
             {/* The Sliders */}
-            <div className="w-full flex flex-col gap-6 relative z-10 bg-[#111b21]/80 backdrop-blur-md p-6 rounded-3xl border border-[#202c33]">
+            <div className={`w-full flex flex-col gap-6 relative z-10 bg-[#111b21]/80 ${isLowPower ? '' : 'backdrop-blur-md'} p-6 rounded-3xl border border-[#202c33]`}>
               <h4 className="text-sm font-black text-[#e9edef] uppercase tracking-widest mb-2 flex items-center border-b border-[#202c33] pb-4 w-full">
                 Vector Outputs
               </h4>
@@ -260,7 +262,7 @@ export default function ProfileCalibration() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0b141a]/80 backdrop-blur-sm px-4"
+            className={`fixed inset-0 z-[100] flex items-center justify-center bg-[#0b141a]/80 ${isLowPower ? '' : 'backdrop-blur-sm'} px-4`}
             onClick={() => setShowAvatarModal(false)}
           >
             <motion.div 

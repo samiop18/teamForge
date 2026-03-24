@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Auth from './components/Auth';
 import DashboardLayout from './components/DashboardLayout';
+import { usePerformance } from './hooks/usePerformance';
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { isLowPower } = usePerformance();
 
   return (
     <div className="h-screen w-full bg-[#0b141a] overflow-hidden relative font-sans text-[#e9edef] selection:bg-[#00a884] selection:text-white">
@@ -22,10 +24,10 @@ export default function App() {
         ) : (
           <motion.div 
             key="dashboard"
-            initial={{ opacity: 0, scale: 0.95, y: 50 }}
+            initial={isLowPower ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 50 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 1.05 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} // Smooth custom bezier curve
+            exit={{ opacity: 0, scale: isLowPower ? 1 : 1.05 }}
+            transition={{ duration: isLowPower ? 0.3 : 0.6, ease: [0.22, 1, 0.36, 1] }} // Smooth custom bezier curve
             className="w-full h-full absolute inset-0 z-20 bg-[#0b141a]"
           >
             <DashboardLayout />

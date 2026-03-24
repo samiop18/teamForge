@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cpu, Github, X } from 'lucide-react';
+import { usePerformance } from '../hooks/usePerformance';
 
 export default function Auth({ onLogin }) {
+  const { isLowPower } = usePerformance();
   const [isLogin, setIsLogin] = useState(true);
   const [showAuthCard, setShowAuthCard] = useState(false);
   const [isHoveringCTA, setIsHoveringCTA] = useState(false);
@@ -19,7 +21,7 @@ export default function Auth({ onLogin }) {
 
       {/* Animated Neural Background */}
       <div className="absolute inset-0 pointer-events-none z-0">
-        {neuralNodes.map((node) => (
+        {!isLowPower && neuralNodes.map((node) => (
           <motion.div
             key={node.id}
             className="absolute rounded-full filter blur-[100px]"
@@ -44,27 +46,34 @@ export default function Auth({ onLogin }) {
           />
         ))}
 
+        {/* Simplified background for low power */}
+        {isLowPower && (
+          <div className="absolute inset-0 bg-[#00a884]/5" />
+        )}
+
         {/* SVG connecting lines simulating neural net */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none">
-          <motion.line
-            x1="20%" y1="30%" x2="50%" y2="80%"
-            stroke="#00a884" strokeWidth="2" strokeDasharray="8 8"
-            animate={{ strokeDashoffset: [0, 100], opacity: isHoveringCTA ? 0.4 : 0.1 }}
-            transition={{ strokeDashoffset: { duration: 20, repeat: Infinity, ease: "linear" }, opacity: { duration: 1.5 } }}
-          />
-          <motion.line
-            x1="80%" y1="40%" x2="50%" y2="80%"
-            stroke="#00a884" strokeWidth="2" strokeDasharray="8 8"
-            animate={{ strokeDashoffset: [0, -100], opacity: isHoveringCTA ? 0.4 : 0.1 }}
-            transition={{ strokeDashoffset: { duration: 25, repeat: Infinity, ease: "linear" }, opacity: { duration: 1.5 } }}
-          />
-          <motion.line
-            x1="20%" y1="30%" x2="80%" y2="40%"
-            stroke="#00a884" strokeWidth="2" strokeDasharray="8 8"
-            animate={{ strokeDashoffset: [0, 100], opacity: isHoveringCTA ? 0.4 : 0.1 }}
-            transition={{ strokeDashoffset: { duration: 30, repeat: Infinity, ease: "linear" }, opacity: { duration: 1.5 } }}
-          />
-        </svg>
+        {!isLowPower && (
+          <svg className="absolute inset-0 w-full h-full pointer-events-none">
+            <motion.line
+              x1="20%" y1="30%" x2="50%" y2="80%"
+              stroke="#00a884" strokeWidth="2" strokeDasharray="8 8"
+              animate={{ strokeDashoffset: [0, 100], opacity: isHoveringCTA ? 0.4 : 0.1 }}
+              transition={{ strokeDashoffset: { duration: 20, repeat: Infinity, ease: "linear" }, opacity: { duration: 1.5 } }}
+            />
+            <motion.line
+              x1="80%" y1="40%" x2="50%" y2="80%"
+              stroke="#00a884" strokeWidth="2" strokeDasharray="8 8"
+              animate={{ strokeDashoffset: [0, -100], opacity: isHoveringCTA ? 0.4 : 0.1 }}
+              transition={{ strokeDashoffset: { duration: 25, repeat: Infinity, ease: "linear" }, opacity: { duration: 1.5 } }}
+            />
+            <motion.line
+              x1="20%" y1="30%" x2="80%" y2="40%"
+              stroke="#00a884" strokeWidth="2" strokeDasharray="8 8"
+              animate={{ strokeDashoffset: [0, 100], opacity: isHoveringCTA ? 0.4 : 0.1 }}
+              transition={{ strokeDashoffset: { duration: 30, repeat: Infinity, ease: "linear" }, opacity: { duration: 1.5 } }}
+            />
+          </svg>
+        )}
       </div>
 
       {/* Broad Hero Section */}
@@ -74,12 +83,12 @@ export default function Auth({ onLogin }) {
       >
         {/* Centered Logo */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: -20 }}
+          initial={isLowPower ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="flex flex-row items-center gap-4 z-30 pointer-events-none mb-10"
         >
-          <div className="p-2 border border-[#202c33] rounded-xl flex items-center justify-center shadow-lg bg-[#0b141a]/60 backdrop-blur-md">
+          <div className={`p-2 border border-[#202c33] rounded-xl flex items-center justify-center shadow-lg bg-[#0b141a]/60 ${isLowPower ? '' : 'backdrop-blur-md'}`}>
             <Cpu size={24} className="text-[#00a884] drop-shadow-sm" />
           </div>
           <span className="text-2xl font-black tracking-widest text-[#e9edef] uppercase">TeamForge</span>
@@ -107,7 +116,7 @@ export default function Auth({ onLogin }) {
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={isLowPower ? { opacity: 0 } : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.8, ease: "easeOut" }}
           className="flex flex-col items-center gap-6 w-full"
@@ -117,7 +126,7 @@ export default function Auth({ onLogin }) {
               onMouseEnter={() => setIsHoveringCTA(true)}
               onMouseLeave={() => setIsHoveringCTA(false)}
               onClick={() => { setIsLogin(false); setShowAuthCard(true); }}
-              className="group px-8 py-3.5 rounded-[2rem] font-bold text-base md:text-lg border border-[#202c33] bg-[#0b141a]/50 backdrop-blur-md transition-all hover:border-[#00a884]/60 hover:bg-[#00a884]/5 hover:shadow-[0_0_15px_rgba(0,168,132,0.15)] active:scale-95 w-full sm:w-auto"
+              className={`group px-8 py-3.5 rounded-[2rem] font-bold text-base md:text-lg border border-[#202c33] bg-[#0b141a]/50 ${isLowPower ? '' : 'backdrop-blur-md'} transition-all hover:border-[#00a884]/60 hover:bg-[#00a884]/5 hover:shadow-[0_0_15px_rgba(0,168,132,0.15)] active:scale-95 w-full sm:w-auto`}
             >
               <span className="text-[#8696a0] group-hover:text-white transition-colors duration-300">
                 Explore Teams
@@ -165,10 +174,10 @@ export default function Auth({ onLogin }) {
               </button>
 
               {/* Decorative subtle neural glow top left of card */}
-              <div className="absolute -top-10 -left-10 w-40 h-40 bg-[#00a884]/10 rounded-full blur-3xl pointer-events-none"></div>
+              {!isLowPower && <div className="absolute -top-10 -left-10 w-40 h-40 bg-[#00a884]/10 rounded-full blur-3xl pointer-events-none"></div>}
 
               {/* Sliding Segment Control */}
-              <div className="relative flex bg-[#2a3942]/80 backdrop-blur-md rounded-full p-1.5 mb-10 border border-[#202c33]/50 shadow-inner mt-4">
+              <div className={`relative flex bg-[#2a3942]/80 ${isLowPower ? '' : 'backdrop-blur-md'} rounded-full p-1.5 mb-10 border border-[#202c33]/50 shadow-inner mt-4`}>
                 <motion.div
                   className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] bg-[#00a884] rounded-full shadow-[0_2px_10px_rgba(0,168,132,0.5)]"
                   initial={false}

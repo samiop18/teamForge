@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Users, Lock, Unlock, X, ShieldAlert, Cpu, ArrowLeft, Plus, UsersRound, UserPlus, Search, MessageCircle, Check, MapPin } from 'lucide-react';
+import { usePerformance } from '../hooks/usePerformance';
 
 export default function MySquadView({ onNavigate }) {
+  const { isLowPower } = usePerformance();
   const [viewState, setViewState] = useState('list'); // 'list' | 'create' | 'manage'
   const [activeSquad, setActiveSquad] = useState(null);
   const [selectedProfileCard, setSelectedProfileCard] = useState(null);
@@ -162,7 +164,7 @@ export default function MySquadView({ onNavigate }) {
   };
 
   const SquadCard = ({ squad, type }) => (
-    <div className="bg-[#111b21]/90 backdrop-blur-md rounded-3xl border-[1.5px] border-[#202c33] shadow-lg p-6 relative overflow-hidden group hover:border-[#00a884]/40 transition-colors">
+    <div className={`bg-[#111b21]/90 ${isLowPower ? '' : 'backdrop-blur-md'} rounded-3xl border-[1.5px] border-[#202c33] shadow-lg p-6 relative overflow-hidden group hover:border-[#00a884]/40 transition-colors`}>
       <div className="flex justify-between items-start mb-4">
         <div>
           <h4 className="text-xl font-black text-[#e9edef] mb-1">{squad.name}</h4>
@@ -269,9 +271,9 @@ export default function MySquadView({ onNavigate }) {
         </div>
       </div>
 
-      <div className="bg-[#111b21]/90 backdrop-blur-3xl rounded-[2.5rem] border-[1.5px] border-[#202c33] shadow-[0_30px_80px_rgba(0,0,0,0.7)] p-8 md:p-12 w-full relative z-10 overflow-hidden">
+      <div className={`bg-[#111b21]/90 ${isLowPower ? '' : 'backdrop-blur-3xl'} rounded-[2.5rem] border-[1.5px] border-[#202c33] shadow-[0_30px_80px_rgba(0,0,0,0.7)] p-8 md:p-12 w-full relative z-10 overflow-hidden`}>
         {/* Subtle background glow */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#00a884]/5 rounded-full blur-[100px] pointer-events-none"></div>
+        {!isLowPower && <div className="absolute top-0 right-0 w-80 h-80 bg-[#00a884]/5 rounded-full blur-[100px] pointer-events-none"></div>}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-12 relative z-10">
 
@@ -495,9 +497,9 @@ export default function MySquadView({ onNavigate }) {
                           {isScanning && (
                              <div className="flex flex-col items-center py-10">
                                 <div className="relative w-20 h-20 mb-6 flex items-center justify-center">
-                                  <motion.div animate={{ scale: [1, 1.5, 2], opacity: [1, 0.5, 0] }} transition={{ repeat: Infinity, duration: 2, ease: "easeOut" }} className="absolute inset-0 rounded-full border-2 border-[#00a884]" />
-                                  <motion.div animate={{ scale: [1, 1.2, 1.5], opacity: [1, 0.5, 0] }} transition={{ delay: 0.5, repeat: Infinity, duration: 2, ease: "easeOut" }} className="absolute inset-0 rounded-full border-2 border-[#00a884]" />
-                                  <Cpu size={28} className="text-[#00a884] relative z-10 animate-pulse" />
+                                  {!isLowPower && <motion.div animate={{ scale: [1, 1.5, 2], opacity: [1, 0.5, 0] }} transition={{ repeat: Infinity, duration: 2, ease: "easeOut" }} className="absolute inset-0 rounded-full border-2 border-[#00a884]" />}
+                                  {!isLowPower && <motion.div animate={{ scale: [1, 1.2, 1.5], opacity: [1, 0.5, 0] }} transition={{ delay: 0.5, repeat: Infinity, duration: 2, ease: "easeOut" }} className="absolute inset-0 rounded-full border-2 border-[#00a884]" />}
+                                  <Cpu size={28} className={`text-[#00a884] relative z-10 ${isLowPower ? 'animate-pulse' : 'animate-bounce'}`} />
                                 </div>
                                 <p className="text-[#8696a0] font-black text-sm tracking-[0.2em] uppercase">Deep Scanning Ecosystem...</p>
                              </div>
@@ -616,10 +618,10 @@ export default function MySquadView({ onNavigate }) {
         {viewState === 'list' ? (
           <motion.div
             key="list-view"
-            initial={{ opacity: 0, scale: 0.98, x: -20 }}
+            initial={isLowPower ? { opacity: 0 } : { opacity: 0, scale: 0.98, x: -20 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
-            exit={{ opacity: 0, scale: 0.98, x: -20 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            exit={isLowPower ? { opacity: 0 } : { opacity: 0, scale: 0.98, x: -20 }}
+            transition={{ duration: isLowPower ? 0.3 : 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="p-6 md:p-8 lg:p-10 w-full max-w-6xl mx-auto min-h-full flex flex-col relative z-10 pb-20"
           >
             {renderList()}
@@ -627,10 +629,10 @@ export default function MySquadView({ onNavigate }) {
         ) : (
           <motion.div
             key={viewState === 'manage' ? 'manage-view' : 'create-view'}
-            initial={{ opacity: 0, scale: 0.98, x: 20 }}
+            initial={isLowPower ? { opacity: 0 } : { opacity: 0, scale: 0.98, x: 20 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
-            exit={{ opacity: 0, scale: 0.98, x: 20 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            exit={isLowPower ? { opacity: 0 } : { opacity: 0, scale: 0.98, x: 20 }}
+            transition={{ duration: isLowPower ? 0.3 : 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="p-6 md:p-8 lg:p-10 w-full max-w-6xl mx-auto min-h-full flex flex-col relative z-10 pb-20"
           >
             {renderFormView()}
@@ -646,15 +648,15 @@ export default function MySquadView({ onNavigate }) {
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setSelectedProfileCard(null)}
-              className="absolute inset-0 bg-[#0b141a]/80 backdrop-blur-sm cursor-pointer"
+              className={`absolute inset-0 bg-[#0b141a]/80 ${isLowPower ? '' : 'backdrop-blur-sm'} cursor-pointer`}
             />
             <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }} 
+              initial={isLowPower ? { opacity: 0, y: 10 } : { opacity: 0, scale: 0.95, y: 20 }} 
               animate={{ opacity: 1, scale: 1, y: 0 }} 
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              exit={isLowPower ? { opacity: 0, y: 10 } : { opacity: 0, scale: 0.95, y: 20 }}
               className="relative w-full max-w-md bg-[#111b21] border border-[#202c33] rounded-3xl shadow-[0_30px_60px_rgba(0,0,0,0.6)] overflow-hidden z-20"
             >
-              <div className={`h-24 w-full ${selectedProfileCard.color} opacity-80 border-b border-[#202c33] relative`}>
+              <div className={`h-24 w-full ${selectedProfileCard.color} ${isLowPower ? 'opacity-50' : 'opacity-80'} border-b border-[#202c33] relative`}>
                 <div className="absolute inset-0 bg-gradient-to-t from-[#111b21] to-transparent"></div>
               </div>
               

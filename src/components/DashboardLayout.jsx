@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Home, Users, Compass, Sliders, MessageCircle, Menu, X, Cpu, LogOut } from 'lucide-react';
+import { usePerformance } from '../hooks/usePerformance';
 import HomeDashboard from './HomeDashboard';
 import ProfileCalibration from './ProfileCalibration';
 import MySquadView from './MySquadView';
@@ -18,6 +19,7 @@ export default function DashboardLayout() {
   const [activeNav, setActiveNav] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navParams, setNavParams] = useState(null);
+  const { isLowPower } = usePerformance();
 
   const handleNavigate = (path, params = null) => {
     setActiveNav(path);
@@ -147,13 +149,13 @@ export default function DashboardLayout() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden fixed inset-0 bg-[#0b141a]/80 backdrop-blur-sm z-40"
+              className={`md:hidden fixed inset-0 bg-[#0b141a]/80 ${isLowPower ? '' : 'backdrop-blur-sm'} z-40`}
             />
             <motion.nav 
                initial={{ x: "-100%" }}
                animate={{ x: 0 }}
                exit={{ x: "-100%" }}
-               transition={{ type: "spring", stiffness: 300, damping: 30 }}
+               transition={isLowPower ? { duration: 0.3 } : { type: "spring", stiffness: 300, damping: 30 }}
                className="md:hidden fixed inset-y-0 left-0 w-[280px] bg-[#070d10] border-r border-[#202c33] flex flex-col h-full z-50 pt-16 shadow-[20px_0_40px_rgba(0,0,0,0.5)]"
              >
                 <SidebarContent />
@@ -167,10 +169,10 @@ export default function DashboardLayout() {
         <AnimatePresence mode="wait">
           <motion.div
             key={activeNav}
-            initial={{ opacity: 0, y: 20, scale: 0.98, filter: 'blur(5px)' }}
+            initial={isLowPower ? { opacity: 0, y: 10 } : { opacity: 0, y: 20, scale: 0.98, filter: 'blur(5px)' }}
             animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -20, scale: 0.98, filter: 'blur(5px)' }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            exit={isLowPower ? { opacity: 0, y: -10 } : { opacity: 0, y: -20, scale: 0.98, filter: 'blur(5px)' }}
+            transition={{ duration: isLowPower ? 0.2 : 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="min-h-full flex flex-col"
           >
              {renderContent()}

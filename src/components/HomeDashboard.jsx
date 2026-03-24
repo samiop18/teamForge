@@ -1,11 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Activity, Users, Zap, PlusCircle, Search } from 'lucide-react';
+import { usePerformance } from '../hooks/usePerformance';
 
 export default function HomeDashboard({ onNavigate }) {
+  const { isLowPower } = usePerformance();
+
   const containerVariants = {
     hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { staggerChildren: 0.1 } }
+    show: { opacity: 1, transition: { staggerChildren: isLowPower ? 0.05 : 0.1 } }
   };
 
   const itemVariants = {
@@ -23,18 +26,18 @@ export default function HomeDashboard({ onNavigate }) {
       {/* Hero Welcome Banner */}
       <motion.div 
         variants={itemVariants} 
-        className="w-full bg-gradient-to-r from-[#005c4b] to-[#111b21] rounded-[2rem] p-6 md:p-8 relative overflow-hidden shadow-2xl border border-[#00a884]/20 flex flex-col justify-end min-h-[160px] md:min-h-[200px]"
+        className={`w-full bg-gradient-to-r from-[#005c4b] to-[#111b21] rounded-[2rem] p-6 md:p-8 relative overflow-hidden shadow-2xl border border-[#00a884]/20 flex flex-col justify-end min-h-[160px] md:min-h-[200px]`}
       >
-         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
-         <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#00a884]/20 rounded-full blur-[80px] pointer-events-none transform translate-x-1/3 -translate-y-1/3"></div>
+         {!isLowPower && <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>}
+         {!isLowPower && <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#00a884]/20 rounded-full blur-[80px] pointer-events-none transform translate-x-1/3 -translate-y-1/3"></div>}
          
          <div className="relative z-10 w-full max-w-3xl">
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: isLowPower ? 10 : 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: isLowPower ? 0.1 : 0.2 }}
             >
-               <span className="inline-block px-2.5 py-1 bg-[#00a884]/20 border border-[#00a884]/50 text-[#00a884] rounded-full text-[9px] font-black uppercase tracking-[0.2em] mb-3 backdrop-blur-md shadow-sm">
+               <span className={`inline-block px-2.5 py-1 bg-[#00a884]/20 border border-[#00a884]/50 text-[#00a884] rounded-full text-[9px] font-black uppercase tracking-[0.2em] mb-3 ${isLowPower ? '' : 'backdrop-blur-md'} shadow-sm`}>
                  System Initialized
                </span>
                <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight mb-2 leading-tight drop-shadow-md">
@@ -83,13 +86,15 @@ export default function HomeDashboard({ onNavigate }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <motion.button 
             onClick={() => onNavigate('squad')}
-            whileHover={{ y: -3, scale: 1.01 }}
+            whileHover={isLowPower ? {} : { y: -3, scale: 1.01 }}
             whileTap={{ scale: 0.98 }}
-            className="bg-[#111b21]/80 backdrop-blur-xl border border-[#202c33] hover:border-[#00a884]/60 rounded-3xl p-6 flex flex-col transition-all group text-left relative overflow-hidden shadow-sm h-full"
+            className={`bg-[#111b21]/80 ${isLowPower ? '' : 'backdrop-blur-xl'} border border-[#202c33] hover:border-[#00a884]/60 rounded-3xl p-6 flex flex-col transition-all group text-left relative overflow-hidden shadow-sm h-full`}
           >
-            <div className="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-10 transition-opacity transform group-hover:scale-110 group-hover:-rotate-12 duration-500">
-              <PlusCircle size={120} className="text-[#00a884]" />
-            </div>
+            {!isLowPower && (
+              <div className="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-10 transition-opacity transform group-hover:scale-110 group-hover:-rotate-12 duration-500">
+                <PlusCircle size={120} className="text-[#00a884]" />
+              </div>
+            )}
             <div className="p-3 bg-[#202c33]/80 rounded-xl w-max mb-5 group-hover:bg-[#00a884]/20 transition-colors border border-[#2a3942] group-hover:border-[#00a884]/40 relative z-10">
               <PlusCircle size={24} className="text-[#e9edef] group-hover:text-[#00a884] drop-shadow-sm transition-colors" />
             </div>
@@ -101,13 +106,15 @@ export default function HomeDashboard({ onNavigate }) {
 
           <motion.button 
             onClick={() => onNavigate('discovery')}
-            whileHover={{ y: -3, scale: 1.01 }}
+            whileHover={isLowPower ? {} : { y: -3, scale: 1.01 }}
             whileTap={{ scale: 0.98 }}
-            className="bg-[#111b21]/80 backdrop-blur-xl border border-[#202c33] hover:border-[#00a884]/60 rounded-3xl p-6 flex flex-col transition-all group text-left relative overflow-hidden shadow-sm h-full"
+            className={`bg-[#111b21]/80 ${isLowPower ? '' : 'backdrop-blur-xl'} border border-[#202c33] hover:border-[#00a884]/60 rounded-3xl p-6 flex flex-col transition-all group text-left relative overflow-hidden shadow-sm h-full`}
           >
-            <div className="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-10 transition-opacity transform group-hover:scale-110 group-hover:rotate-12 duration-500">
-              <Search size={120} className="text-[#00a884]" />
-            </div>
+            {!isLowPower && (
+              <div className="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-10 transition-opacity transform group-hover:scale-110 group-hover:rotate-12 duration-500">
+                <Search size={120} className="text-[#00a884]" />
+              </div>
+            )}
             <div className="p-3 bg-[#202c33]/80 rounded-xl w-max mb-5 group-hover:bg-[#00a884]/20 transition-colors border border-[#2a3942] group-hover:border-[#00a884]/40 relative z-10">
               <Search size={24} className="text-[#e9edef] group-hover:text-[#00a884] drop-shadow-sm transition-colors" />
             </div>
@@ -120,10 +127,10 @@ export default function HomeDashboard({ onNavigate }) {
       </motion.div>
 
       {/* Footer System Pulse */}
-      <motion.div variants={itemVariants} className="mt-8 bg-[#111b21]/60 backdrop-blur-sm border border-[#202c33]/40 rounded-full p-3 flex items-center justify-between shadow-sm">
+      <motion.div variants={itemVariants} className={`mt-8 bg-[#111b21]/60 ${isLowPower ? '' : 'backdrop-blur-sm'} border border-[#202c33]/40 rounded-full p-3 flex items-center justify-between shadow-sm`}>
         <div className="flex items-center gap-4">
           <div className="relative flex items-center justify-center w-3 h-3 ml-2">
-            <span className="absolute w-full h-full bg-[#00a884] rounded-full animate-ping opacity-75"></span>
+            <span className={`absolute w-full h-full bg-[#00a884] rounded-full ${isLowPower ? 'animate-pulse' : 'animate-ping'} opacity-75`}></span>
             <span className="relative w-2.5 h-2.5 bg-[#00a884] rounded-full shadow-[0_0_10px_#00a884]"></span>
           </div>
           <span className="text-[10px] text-[#8696a0] font-bold uppercase tracking-widest pr-4">Uplink Stable - Encrypted Vector Transmission Online</span>
